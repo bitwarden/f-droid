@@ -4,6 +4,7 @@ android:
   applications:
     - filename: "com.x8bit.bitwarden-fdroid.apk"
       id: "bitwarden"
+      package_name: "com.x8bit.bitwarden"
       name: "Bitwarden"
       categories:
         - Security

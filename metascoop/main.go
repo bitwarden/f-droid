@@ -643,7 +643,7 @@ func downloadStream(targetFile string, rc io.ReadCloser) (err error) {
 
 func repoHasApp(repo apps.Repo, packageName string) bool {
 	for _, app := range repo.Applications {
-		if app.Id == packageName {
+		if app.PackageName == packageName {
 			return true
 		}
 	}
