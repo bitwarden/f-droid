@@ -334,6 +334,8 @@ func main() {
 					setNonEmpty(meta, "AuthorName", repo.Owner)
 					setNonEmpty(meta, "License", repo.License)
 					setNonEmpty(meta, "SourceCode", repo.GitURL)
+					setNonEmpty(meta, "WebSite", repo.WebSite)
+					setNonEmpty(meta, "IssueTracker", repo.IssueTracker)
 
 					summary := repo.Summary
 					// See https://f-droid.org/en/docs/Build_Metadata_Reference/#Summary for max length

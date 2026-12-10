@@ -23,6 +23,8 @@ type Application struct {
 type Repo struct {
 	GitURL       string        `yaml:"git"`
 	Summary      string        `yaml:"summary"`
+	WebSite      string        `yaml:"website"`
+	IssueTracker string        `yaml:"issue_tracker"`
 	Applications []Application `yaml:"applications"`
 
 	Owner   string
