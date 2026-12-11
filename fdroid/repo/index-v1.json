@@ -1,6 +1,6 @@
 {
   "repo": {
-    "timestamp": 1796957725000,
+    "timestamp": 1796998293000,
     "version": 20002,
     "name": "Bitwarden F-Droid",
     "icon": "icon.png",
@@ -20,8 +20,8 @@
       "categories": [
         "Security"
       ],
-      "suggestedVersionName": "2026.11.1",
-      "suggestedVersionCode": "22056",
+      "suggestedVersionName": "2026.12.0",
+      "suggestedVersionCode": "22118",
       "description": "Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.\n\nRecognized by PCMag, WIRED, The Verge, CNET, G2, and more!\n\nAUTOFILL EVERYTHING INSTANTLY\nNever forget a password again. Autofill logins from anywhere, on any device.\n\nEASILY GENERATE STRONG PASSWORDS\nProtect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.\n\nA SECURE VAULT FOR SENSITIVE INFORMATION\nKeep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.\n\nSYNC PASSKEYS SECURELY\nCreate and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.\n\nSHARE PASSWORDS SAFELY\nShare logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.\n\nACCESS FROM ANY DEVICE\nUse Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.\n\nSECURITY YOU CAN VERIFY\nBitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There\u2019s nothing to hide.\n\nINDIVIDUALS AND FAMILIES\nBitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.\n\nTEAMS AND ENTERPRISE\nBitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.\n\nMORE FROM BITWARDEN\nFor developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.\n",
       "license": "GPL-3.0",
       "name": "Bitwarden Password Manager",
@@ -29,18 +29,99 @@
       "summary": "Bitwarden mobile app for Android.",
       "added": 1746466260000,
       "packageName": "com.x8bit.bitwarden",
-      "lastUpdated": 1795183139000,
+      "lastUpdated": 1796998267000,
       "localized": {
         "en-US": {
           "featureGraphic": "featureGraphic_Px0sqzJ1g3Dwebaukm0QlJrCbEX-byrjfz0DHq27wW4=.png",
           "icon": "icon_oHucFA9p31FP-JvzlsHvxnwcLZFbI5Thw7pZSHGdkMM=.png",
-          "whatsNew": "# Overview\n* Collapse and expand vault sections\n* Refreshed look with a new font and tab icons\n* Fixed failed syncs not showing an error\n* Fixed occasional freezes when returning to the app\n\n<!-- Release notes generated using configuration in .github/release.yml at release/2026.11-rc66 -->\n\n## What's Changed\n### \u2728 Community Highlight\n* [PM-44484] fix: surface unreachable-server sync failures by @mvanhorn in https://github.com/bitwarden/android/pull/7444\n* [PM-46131] fix: use consistent hyphens i"
+          "whatsNew": "# Overview\n* Improved account security\n* Fixed the Use accessibility setting showing as off when turned on\n\n<!-- Release notes generated using configuration in .github/release.yml at release/2026.11-rc67 -->\n\n## What's Changed\n### \u2728 Community Highlight\n* [PM-46511] [PM-41337] fix: use distinct vault icon for My Vault quick-action tile by @rack0911 in https://github.com/bitwarden/android/pull/7584\n* [PM-46627] fix: Don't force Key Connector users promoted to admin to set a master password by @acu"
         }
       }
     }
   ],
   "packages": {
     "com.x8bit.bitwarden": [
+      {
+        "added": 1796998267000,
+        "apkName": "bitwarden_v2026.12.0-bwpm.apk",
+        "hash": "d48b2ac731fa540de33a87e2949951985644cde3f49feb66c64e8886861a859a",
+        "hashType": "sha256",
+        "minSdkVersion": 29,
+        "nativecode": [
+          "arm64-v8a",
+          "armeabi",
+          "armeabi-v7a",
+          "mips",
+          "mips64",
+          "x86",
+          "x86_64"
+        ],
+        "packageName": "com.x8bit.bitwarden",
+        "sig": "4eca64d92c5726e95b1fcf98e8feef4c",
+        "signer": "de6ec91431557995297bf3e65bc80349bc603a04708160618c86bc9994171c90",
+        "size": 100464191,
+        "targetSdkVersion": 37,
+        "uses-permission": [
+          [
+            "android.permission.ACCESS_LOCAL_NETWORK",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.USE_BIOMETRIC",
+            null
+          ],
+          [
+            "android.permission.NFC",
+            null
+          ],
+          [
+            "android.permission.CAMERA",
+            null
+          ],
+          [
+            "horizons.permission.HEADSET_CAMERA",
+            null
+          ],
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.READ_USER_DICTIONARY",
+            null
+          ],
+          [
+            "android.permission.USE_FINGERPRINT",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "com.x8bit.bitwarden.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ]
+        ],
+        "versionCode": 22118,
+        "versionName": "2026.12.0"
+      },
       {
         "added": 1795183139000,
         "apkName": "bitwarden_v2026.11.1-bwpm.apk",
