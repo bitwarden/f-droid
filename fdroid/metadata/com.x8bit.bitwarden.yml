@@ -1,8 +1,8 @@
 AuthorName: bitwarden
 Categories:
     - Security
-CurrentVersion: 2026.11.1
-CurrentVersionCode: 22056
+CurrentVersion: 2026.12.0
+CurrentVersionCode: 22118
 Description: |
     Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
