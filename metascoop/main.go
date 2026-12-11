@@ -25,6 +25,11 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// maxReleasesPerApp is the number of most recent releases containing an app's APK that are kept in
+// the F-Droid repo. Older APKs are pruned. Each APK is roughly 90-100 MB, and the GitHub Pages site
+// must stay under 1 GB, so raise this with care.
+const maxReleasesPerApp = 5
+
 func main() {
 	var (
 		reposFilePath = flag.String("rp", "repos.yaml", "Path to repos.yaml file")
@@ -103,9 +108,13 @@ func main() {
 
 					fmt.Printf("::group::App %s\n", app.Name)
 
-					for i, release := range releases {
-						if i >= 5 {
-							log.Printf("5 latest releases have been processed for app %s, skipping the rest.", app.Name)
+					// Only releases that contain this app's APK count towards the limit, so that
+					// releases of other apps from the same repo (e.g. Authenticator) don't reduce
+					// the number of builds we keep.
+					keptReleases := 0
+					for _, release := range releases {
+						if keptReleases >= maxReleasesPerApp {
+							log.Printf("%d latest releases have been processed for app %s, skipping the rest.", maxReleasesPerApp, app.Name)
 							break
 						}
 						fmt.Printf("::group::Release %s\n", release.GetTagName())
@@ -134,6 +143,8 @@ func main() {
 							log.Printf("Couldn't find any F-Droid assets for application %s in %s with file name %s", app.Filename, release.GetName(), app.Filename)
 							continue
 						}
+
+						keptReleases++
 
 						appName := apps.GenerateReleaseFilename(app.Id, release.GetTagName())
 
@@ -265,6 +276,17 @@ func main() {
 	if haveError {
 		os.Exit(1)
 	}
+
+	// Remove APKs that are no longer among the latest processed releases. Without this, every
+	// release adds another APK to the repo directory, and the GitHub Pages artifact eventually
+	// exceeds its 1 GB size limit. Running this before "fdroid update" drops them from the index too.
+	fmt.Println("::group::Pruning stale APKs")
+	prunedApks, err := pruneStaleAPKs(*repoDir, apkInfoMap)
+	if err != nil {
+		log.Fatalf("pruning stale APKs: %s\n", err.Error())
+	}
+	log.Printf("Pruned %d stale APK(s)", len(prunedApks))
+	fmt.Println("::endgroup::Pruning stale APKs")
 
 	if !*debugMode {
 		fmt.Println("::group::F-Droid: Creating metadata stubs")
@@ -639,6 +661,40 @@ func downloadStream(targetFile string, rc io.ReadCloser) (err error) {
 	}
 
 	return os.Rename(targetTemp, targetFile)
+}
+
+// pruneStaleAPKs deletes every APK in repoDir whose file name is not a key of keep, and returns
+// the names of the deleted files. If keep is empty, nothing is deleted, so that an empty or failed
+// release lookup can never wipe the repository.
+func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) ([]string, error) {
+	if len(keep) == 0 {
+		log.Printf("No current APKs were identified, skipping pruning")
+		return nil, nil
+	}
+
+	entries, err := os.ReadDir(repoDir)
+	if err != nil {
+		return nil, err
+	}
+
+	var removed []string
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(name), ".apk") {
+			continue
+		}
+		if _, ok := keep[name]; ok {
+			continue
+		}
+
+		log.Printf("Removing stale APK %q", name)
+		if err := os.Remove(filepath.Join(repoDir, name)); err != nil {
+			return removed, err
+		}
+		removed = append(removed, name)
+	}
+
+	return removed, nil
 }
 
 func repoHasApp(repo apps.Repo, packageName string) bool {
