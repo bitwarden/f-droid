@@ -666,7 +666,7 @@ func downloadStream(targetFile string, rc io.ReadCloser) (err error) {
 // pruneStaleAPKs deletes every APK in repoDir whose file name is not a key of keep, and returns
 // the names of the deleted files. If keep is empty, nothing is deleted, so that an empty or failed
 // release lookup can never wipe the repository.
-func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) (removed []string, err error) {
+func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) ([]string, error) {
 	if len(keep) == 0 {
 		log.Printf("No current APKs were identified, skipping pruning")
 		return nil, nil
@@ -677,6 +677,7 @@ func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) (removed [
 		return nil, err
 	}
 
+	var removed []string
 	for _, entry := range entries {
 		name := entry.Name()
 		if entry.IsDir() || !strings.EqualFold(filepath.Ext(name), ".apk") {
@@ -687,7 +688,7 @@ func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) (removed [
 		}
 
 		log.Printf("Removing stale APK %q", name)
-		if err = os.Remove(filepath.Join(repoDir, name)); err != nil {
+		if err := os.Remove(filepath.Join(repoDir, name)); err != nil {
 			return removed, err
 		}
 		removed = append(removed, name)
