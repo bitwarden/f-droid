@@ -21,8 +21,8 @@ func TestRepoFile(t *testing.T) {
 	}
 
 	for _, r := range reposList {
-		if strings.Contains(r.Name, "Bitwarden") == false {
-			t.Errorf("the repo name does not contain bitwarden. name=%s", r.Name)
+		if !strings.EqualFold(r.Owner, "bitwarden") {
+			t.Errorf("the repo owner is not bitwarden. owner=%s", r.Owner)
 		}
 		fmt.Printf("repo=%q\n", r)
 
