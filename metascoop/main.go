@@ -1,28 +1,22 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"io/fs"
 	"log"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 
 	"metascoop/apps"
 	"metascoop/file"
+	"metascoop/ghcli"
 	"metascoop/git"
 	"metascoop/md"
-
-	"github.com/google/go-github/v84/github"
-	"golang.org/x/oauth2"
 )
 
 // maxReleasesPerApp is the number of most recent releases containing an app's APK that are kept in
@@ -34,7 +28,6 @@ func main() {
 	var (
 		reposFilePath = flag.String("rp", "repos.yaml", "Path to repos.yaml file")
 		repoDir       = flag.String("rd", "fdroid/repo", "Path to fdroid \"repo\" directory")
-		accessToken   = flag.String("pat", "", "GitHub personal access token")
 		commitMsgFile = flag.String("cm", "commit_message.tmp", "Path to the commit message file")
 		debugMode     = flag.Bool("debug", false, "Debug mode won't run the fdroid command")
 	)
@@ -46,16 +39,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("parsing given repos file: %s\n", err.Error())
 	}
-
-	var authenticatedClient *http.Client
-	if *accessToken != "" {
-		ctx := context.Background()
-		ts := oauth2.StaticTokenSource(
-			&oauth2.Token{AccessToken: *accessToken},
-		)
-		authenticatedClient = oauth2.NewClient(ctx, ts)
-	}
-	githubClient := github.NewClient(authenticatedClient)
 
 	fdroidIndexFilePath := filepath.Join(*repoDir, "index-v1.json")
 
@@ -75,7 +58,7 @@ func main() {
 		haveError          bool
 		apkInfoMap         = make(map[string]apps.Application)
 		toRemovePaths      []string
-		repoAppReleasesMap = make(map[string]map[*apps.Application][]*github.RepositoryRelease)
+		repoAppReleasesMap = make(map[string]map[*apps.Application][]ghcli.Release)
 		mu                 sync.Mutex
 		wg                 sync.WaitGroup
 	)
@@ -89,7 +72,7 @@ func main() {
 
 			fmt.Printf("::group::Repo: %s/%s\n", repo.Owner, repo.Name)
 
-			err, releases := getRepositoryReleases(githubClient, repo)
+			err, releases := getRepositoryReleases(repo)
 			if err != nil {
 				log.Printf("Error while listing repo releases for %q: %s\n", repo.GitURL, err.Error())
 				mu.Lock()
@@ -117,44 +100,45 @@ func main() {
 							log.Printf("%d latest releases have been processed for app %s, skipping the rest.", maxReleasesPerApp, app.Name)
 							break
 						}
-						fmt.Printf("::group::Release %s\n", release.GetTagName())
+						fmt.Printf("::group::Release %s\n", release.TagName)
 
-						if release.GetDraft() {
-							log.Printf("Skipping draft %q\n", release.GetTagName())
+						if release.Draft {
+							log.Printf("Skipping draft %q\n", release.TagName)
 							continue
 						}
-						if release.GetPrerelease() {
-							log.Printf("Skipping pre-release %q\n", release.GetTagName())
+						if release.Prerelease {
+							log.Printf("Skipping pre-release %q\n", release.TagName)
 							continue
 						}
-						if release.GetTagName() == "" {
+						if release.TagName == "" {
 							log.Printf("Skipping release with empty tag name")
 							continue
 						}
-						if apps.IsIgnoredRelease(release.GetTagName()) {
-							log.Printf("Skipping ignored release %q\n", release.GetTagName())
+						if apps.IsIgnoredRelease(release.TagName) {
+							log.Printf("Skipping ignored release %q\n", release.TagName)
 							continue
 						}
 
-						log.Printf("Working on release with tag name %q", release.GetTagName())
-						var apk *github.ReleaseAsset = apps.FindAPK(release, app.Filename)
+						log.Printf("Working on release with tag name %q", release.TagName)
+						var apk *ghcli.ReleaseAsset = apps.FindAPK(release, app.Filename)
 
 						if apk == nil {
-							log.Printf("Couldn't find any F-Droid assets for application %s in %s with file name %s", app.Filename, release.GetName(), app.Filename)
+							log.Printf("Couldn't find any F-Droid assets for application %s in %q with file name %s", app.Filename, release.Name, app.Filename)
 							continue
 						}
 
 						keptReleases++
 
-						appName := apps.GenerateReleaseFilename(app.Id, release.GetTagName())
+						appName := apps.GenerateReleaseFilename(app.Id, release.TagName)
 
 						log.Printf("Target APK name: %s\n", appName)
 
 						appClone := app
 
-						appClone.ReleaseDescription = release.GetBody()
+						appClone.ReleaseDescription = release.Body
 						if appClone.ReleaseDescription != "" {
-							log.Printf("Release notes: \n%s\n", appClone.ReleaseDescription)
+							// %q so untrusted release notes can't emit GitHub Actions workflow commands ("::...") into the log.
+							log.Printf("Release notes: %q", appClone.ReleaseDescription)
 						}
 
 						mu.Lock()
@@ -165,40 +149,28 @@ func main() {
 
 						// If the app file already exists for this version, we skip processing this release and move to the next
 						if _, err := os.Stat(appTargetPath); !errors.Is(err, os.ErrNotExist) {
-							log.Printf("Already have APK for version %q at %q\n", release.GetTagName(), appTargetPath)
+							log.Printf("Already have APK for version %q at %q\n", release.TagName, appTargetPath)
 							continue
 						}
 
-						log.Printf("Downloading APK %q from release %q to %q", apk.GetName(), release.GetTagName(), appTargetPath)
+						log.Printf("Downloading APK %q from release %q to %q", apk.Name, release.TagName, appTargetPath)
 
-						downloadContext, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-						defer cancel()
-
-						appStream, _, err := githubClient.Repositories.DownloadReleaseAsset(downloadContext, repo.Owner, repo.Name, apk.GetID(), http.DefaultClient)
+						err = downloadAsset(appTargetPath, repo.Owner, repo.Name, apk.ID)
 						if err != nil {
-							log.Printf("Error while downloading app %q (artifact id %d) from from release %q: %s", repo.GitURL, apk.GetID(), release.GetTagName(), err.Error())
+							log.Printf("Error while downloading app %q (artifact id %d) from from release %q to %q: %s", repo.GitURL, apk.ID, release.TagName, appTargetPath, err.Error())
 							mu.Lock()
 							haveError = true
 							mu.Unlock()
 							break
 						}
 
-						err = downloadStream(appTargetPath, appStream)
-						if err != nil {
-							log.Printf("Error while downloading app %q (artifact id %d) from from release %q to %q: %s", repo.GitURL, *apk.ID, *release.TagName, appTargetPath, err.Error())
-							mu.Lock()
-							haveError = true
-							mu.Unlock()
-							break
-						}
-
-						log.Printf("Successfully downloaded app for version %q", release.GetTagName())
+						log.Printf("Successfully downloaded app for version %q", release.TagName)
 						fmt.Printf("::endgroup:App %s\n", app.Name)
 						mu.Lock()
 						isCommittingNewReleases = true
 
 						if repoAppReleasesMap[repo.GitURL] == nil {
-							repoAppReleasesMap[repo.GitURL] = make(map[*apps.Application][]*github.RepositoryRelease)
+							repoAppReleasesMap[repo.GitURL] = make(map[*apps.Application][]ghcli.Release)
 						}
 						repoAppReleasesMap[repo.GitURL][&app] = append(repoAppReleasesMap[repo.GitURL][&app], release)
 						mu.Unlock()
@@ -254,11 +226,11 @@ func main() {
 
 				// Add links to each release of the app. E.g., "- [v2024.11.0](https://github.com/bitwarden/android/releases/v2024.11.0)".
 				for i, appRelease := range appReleases {
-					releaseName := appRelease.GetName()
+					releaseName := appRelease.Name
 					if releaseName == "" {
-						releaseName = appRelease.GetTagName()
+						releaseName = appRelease.TagName
 					}
-					releaseTagUrl := appRelease.GetHTMLURL()
+					releaseTagUrl := appRelease.HTMLURL
 					commitMsg.WriteString(fmt.Sprintf("  - [%s](%s)", releaseName, releaseTagUrl))
 
 					// Append "latest" if this is the newest release
@@ -612,22 +584,22 @@ func main() {
 	}
 }
 
-func getRepositoryReleases(githubClient *github.Client, repo apps.Repo) (error, []*github.RepositoryRelease) {
+func getRepositoryReleases(repo apps.Repo) (error, []ghcli.Release) {
 	log.Printf("Looking up %s/%s on GitHub", repo.Owner, repo.Name)
-	gitHubRepo, _, err := githubClient.Repositories.Get(context.Background(), repo.Owner, repo.Name)
+	gitHubRepo, err := ghcli.GetRepo(repo.Owner, repo.Name)
 	if err != nil {
 		log.Printf("Error while looking up repo: %s", err.Error())
 	} else {
-		repo.Summary = gitHubRepo.GetDescription()
+		repo.Summary = gitHubRepo.Description
 
-		if gitHubRepo.License != nil && gitHubRepo.License.SPDXID != nil {
-			repo.License = *gitHubRepo.License.SPDXID
+		if gitHubRepo.License != "" {
+			repo.License = gitHubRepo.License
 		}
 
 		log.Printf("Data from GitHub: summary=%q, license=%q", repo.Summary, repo.License)
 	}
 
-	releases, err := apps.ListAllReleases(githubClient, repo.Owner, repo.Name)
+	releases, err := ghcli.ListReleases(repo.Owner, repo.Name)
 	return err, releases
 }
 
@@ -639,27 +611,23 @@ func setNonEmpty(m map[string]interface{}, key string, value string) {
 	}
 }
 
-func downloadStream(targetFile string, rc io.ReadCloser) (err error) {
-	defer rc.Close()
-
+// downloadAsset downloads a release asset to targetFile via a temp file, so a failed
+// or truncated download is never kept.
+func downloadAsset(targetFile, owner, name string, assetID int64) error {
 	targetTemp := targetFile + ".tmp"
 
 	f, err := os.Create(targetTemp)
 	if err != nil {
-		return
+		return err
 	}
 
-	_, err = io.Copy(f, rc)
+	err = ghcli.DownloadAsset(owner, name, assetID, f)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil {
-		_ = f.Close()
 		_ = os.Remove(targetTemp)
-
-		return
-	}
-
-	err = f.Close()
-	if err != nil {
-		return
+		return err
 	}
 
 	return os.Rename(targetTemp, targetFile)
