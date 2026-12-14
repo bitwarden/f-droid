@@ -123,7 +123,7 @@ func main() {
 						var apk *ghcli.ReleaseAsset = apps.FindAPK(release, app.Filename)
 
 						if apk == nil {
-							log.Printf("Couldn't find any F-Droid assets for application %s in %s with file name %s", app.Filename, release.Name, app.Filename)
+							log.Printf("Couldn't find any F-Droid assets for application %s in %q with file name %s", app.Filename, release.Name, app.Filename)
 							continue
 						}
 
@@ -137,7 +137,8 @@ func main() {
 
 						appClone.ReleaseDescription = release.Body
 						if appClone.ReleaseDescription != "" {
-							log.Printf("Release notes: \n%s\n", appClone.ReleaseDescription)
+							// %q so untrusted release notes can't emit GitHub Actions workflow commands ("::...") into the log.
+							log.Printf("Release notes: %q", appClone.ReleaseDescription)
 						}
 
 						mu.Lock()

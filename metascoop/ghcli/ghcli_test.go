@@ -63,3 +63,25 @@ func TestDownloadAsset(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestInvalidRepoRejected(t *testing.T) {
+	called := false
+	orig := stream
+	stream = func(context.Context, io.Writer, ...string) error { called = true; return nil }
+	t.Cleanup(func() { stream = orig })
+
+	for _, bad := range [][2]string{{"foo?x", "r"}, {"o", "r/../x"}, {"..", "r"}, {"o", ""}} {
+		if _, err := GetRepo(bad[0], bad[1]); err == nil {
+			t.Errorf("GetRepo(%q, %q): expected error", bad[0], bad[1])
+		}
+		if _, err := ListReleases(bad[0], bad[1]); err == nil {
+			t.Errorf("ListReleases(%q, %q): expected error", bad[0], bad[1])
+		}
+		if err := DownloadAsset(bad[0], bad[1], 1, io.Discard); err == nil {
+			t.Errorf("DownloadAsset(%q, %q): expected error", bad[0], bad[1])
+		}
+	}
+	if called {
+		t.Fatal("gh must not run for invalid repositories")
+	}
+}
