@@ -1,0 +1,79 @@
+# Overview
+* Improved account security
+* Fixed the Use accessibility setting showing as off when turned on
+
+<!-- Release notes generated using configuration in .github/release.yml at release/2026.11-rc67 -->
+
+## What's Changed
+### ✨ Community Highlight
+* [PM-46511] [PM-41337] fix: use distinct vault icon for My Vault quick-action tile by @rack0911 in https://github.com/bitwarden/android/pull/7584
+* [PM-46627] fix: Don't force Key Connector users promoted to admin to set a master password by @acul021 in https://github.com/bitwarden/android/pull/7594
+* [PM-46955] [PM-43426] fix: Read identity titles case-insensitively by @feather2222 in https://github.com/bitwarden/android/pull/7616
+* [PM-40773] bug: Track accessibility service connection state from the service by @7heMech in https://github.com/bitwarden/android/pull/7302
+### :shipit: Feature Development
+* [PM-45372] feat: Add Navigation3 base classes and tools to the UI module by @david-livefront in https://github.com/bitwarden/android/pull/7507
+* PM-45252: feat: Premium upgrade paths by @david-livefront in https://github.com/bitwarden/android/pull/7579
+* PM-45252: feat: Update the Premium dialog copy and preserve the plan badge state on soft-logout by @david-livefront in https://github.com/bitwarden/android/pull/7607
+* PM-47137: feat: Hover states to support HorizonOS by @david-livefront in https://github.com/bitwarden/android/pull/7623
+* PM-45495: feat: Update onboarding flow by @david-livefront in https://github.com/bitwarden/android/pull/7614
+* [PM-45793] feat: Add feature flag for SDK cipher operations by @aj-rosado in https://github.com/bitwarden/android/pull/7634
+* [Pm 45495] feat: final step live checks by @merrick-cr in https://github.com/bitwarden/android/pull/7645
+* [PM-45495] feat: Update onboarding unlock setup copy by @merrick-cr in https://github.com/bitwarden/android/pull/7646
+* 🍒 [PM-48424] feat: Pass the p384-passkeys flag to the SDK by @vvolkgang in https://github.com/bitwarden/android/pull/7708
+### 🐛 Bug fixes
+* [Pm-46191] bug: kdf upgrade refactor by @merrick-cr in https://github.com/bitwarden/android/pull/7565
+* PM-46434: bug: Handle multiple sync requests by @david-livefront in https://github.com/bitwarden/android/pull/7580
+* [PM-46700] fix: Share a single server config state flow instance by @merrick-cr in https://github.com/bitwarden/android/pull/7603
+* PM-45475: bug: Sync before updating password to ensure correct policies are in place by @david-livefront in https://github.com/bitwarden/android/pull/7573
+* [PM-10886] fix: Avoid crash when user state is null in VaultItemListingViewModel by @aj-rosado in https://github.com/bitwarden/android/pull/7608
+* [PM-42224] fix: Poll login-with-device updates only while foregrounded by @aj-rosado in https://github.com/bitwarden/android/pull/7602
+* [BWA-115] fix: Add a clear button to the Authenticator Edit Item key field by @aj-rosado in https://github.com/bitwarden/android/pull/7629
+* [PM-47529] fix: Send trimmed, lowercased master password salt on registration by @mpbw2 in https://github.com/bitwarden/android/pull/7642
+* [PM-47648] fix: Show card brand once in vault screen subtitles by @paolomolo in https://github.com/bitwarden/android/pull/7648
+* 🍒 [PM-48637] fix: Pass rpID instead of origin to passkey-rs verification by @aj-rosado in https://github.com/bitwarden/android/pull/7717
+### ⚙️ Maintenance
+* [PM-46482] chore: Fix broken doc links and add docs README by @merrick-cr in https://github.com/bitwarden/android/pull/7583
+* [PM-45372] refactor: Migrate the Authenticator module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7509
+* [PM-45372] refactor: Migrate the Test Harness module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7508
+* [PM-45372] refactor: Migrate the App module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7510
+* Crowdin Pull by @bw-ghapp[bot] in https://github.com/bitwarden/android/pull/7585
+* [PM-38282] chore: Remove force update KDF settings feature flag by @merrick-cr in https://github.com/bitwarden/android/pull/7596
+* chore: Remove unused drawables, strings, and references by @david-livefront in https://github.com/bitwarden/android/pull/7599
+* PM-46636: chore: Remove VFO-1 feature flag by @david-livefront in https://github.com/bitwarden/android/pull/7597
+* PM-46860: chore: Remove the MigrateMyVaultToMyItems feature flag by @david-livefront in https://github.com/bitwarden/android/pull/7612
+* PM-46848: chore: Consolidate BiometricManager logic by @david-livefront in https://github.com/bitwarden/android/pull/7609
+* Crowdin Pull by @bw-ghapp[bot] in https://github.com/bitwarden/android/pull/7617
+* [PM-46922] chore: Add detekt custom rules module by @merrick-cr in https://github.com/bitwarden/android/pull/7615
+* QA-1407: test: Add native end-to-end UI test POC for login and vault item by @Corbet-BW in https://github.com/bitwarden/android/pull/7572
+* [BRE-2417] Update the F-Droid fastlane short and full descriptions by @pixman20 in https://github.com/bitwarden/android/pull/7639
+* QA-2940: test: Move the e2e tests to the Robot pattern by @Corbet-BW in https://github.com/bitwarden/android/pull/7644
+* PM-46636: Revert "PM-46636: chore: Remove VFO-1 feature flag (#7597)" by @mpbw2 in https://github.com/bitwarden/android/pull/7647
+### 📦 Dependency Updates
+* [PM-45372] deps: Add Navigation3 dependencies and update documentation by @david-livefront in https://github.com/bitwarden/android/pull/7506
+* [deps]: Update fastlane to v2.241.2 by @renovate[bot] in https://github.com/bitwarden/android/pull/7590
+* PM-45372: deps: Remove unused Navigation dependency by @david-livefront in https://github.com/bitwarden/android/pull/7595
+* [deps]: Update androidGradlePlugin to v9.5.0 by @renovate[bot] in https://github.com/bitwarden/android/pull/7591
+* [deps]: Update crowdin/github-action action to v3 by @renovate[bot] in https://github.com/bitwarden/android/pull/7592
+* Deps: Removed unused hilt navigation dependency by @david-livefront in https://github.com/bitwarden/android/pull/7600
+* [deps]: Update csv to v3.3.7 by @renovate[bot] in https://github.com/bitwarden/android/pull/7589
+* [deps]: Update com.google.firebase:firebase-bom to v35.1.0 by @renovate[bot] in https://github.com/bitwarden/android/pull/7531
+* [deps]: Update com.google.devtools.ksp to v2.3.13 by @renovate[bot] in https://github.com/bitwarden/android/pull/7588
+* Update SDK to 4.0.0-10292-62384724 by @bw-ghapp[bot] in https://github.com/bitwarden/android/pull/7539
+* Update SDK to 4.0.0-10360-8da8618f by @bw-ghapp[bot] in https://github.com/bitwarden/android/pull/7620
+* [deps]: Lock file maintenance by @renovate[bot] in https://github.com/bitwarden/android/pull/7393
+* [deps]: Update androidxNavigation3 to v1.2.1 by @renovate[bot] in https://github.com/bitwarden/android/pull/7628
+* [deps]: Update androidGradlePlugin to v9.5.1 by @renovate[bot] in https://github.com/bitwarden/android/pull/7627
+* Update SDK to 4.0.0-10369-56c7617b by @bw-ghapp[bot] in https://github.com/bitwarden/android/pull/7626
+* 🍒 Update SDK to 4.0.0-10849-569e7756 by @vvolkgang in https://github.com/bitwarden/android/pull/7709
+### 🎨 Other
+* Deps: Update the gradle wrapper to 9.8.2 by @david-livefront in https://github.com/bitwarden/android/pull/7598
+* Revert "[deps]: Update com.google.devtools.ksp to v2.3.13" by @david-livefront in https://github.com/bitwarden/android/pull/7637
+
+## New Contributors
+* @rack0911 made their first contribution in https://github.com/bitwarden/android/pull/7584
+* @acul021 made their first contribution in https://github.com/bitwarden/android/pull/7594
+* @feather2222 made their first contribution in https://github.com/bitwarden/android/pull/7616
+* @paolomolo made their first contribution in https://github.com/bitwarden/android/pull/7648
+
+**Full Changelog**: https://github.com/bitwarden/android/compare/v2026.11.1-bwpm...v2026.12.0-bwpm
+**Builds Source:** https://github.com/bitwarden/android/actions/runs/48397300498
