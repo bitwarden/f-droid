@@ -7,7 +7,7 @@ This repo is a generated F-Droid repository. **metascoop** (`metascoop/`) downlo
 - Go (version in `metascoop/go.mod`)
 - [fdroidserver](https://f-droid.org/docs/Installing_the_Server_and_Repo_Tools/) (`brew install fdroidserver`)
 - JDK (`keytool` creates the throwaway signing key)
-- [`gh`](https://cli.github.com/), logged in (`gh auth login`); its token is passed to metascoop
+- [`gh`](https://cli.github.com/), logged in (`gh auth login`); metascoop calls it for all GitHub API access and downloads (in CI, via `GH_TOKEN`)
 - git
 
 ## Running locally

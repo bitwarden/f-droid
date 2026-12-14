@@ -14,7 +14,7 @@ go build -o metascoop
 echo "::endgroup::"
 
 echo "::group::Running metascoop"
-./metascoop -rp=../repos.yaml -rd=../fdroid/repo -pat="$GH_ACCESS_TOKEN" -cm="$COMMIT_MSG_FILE"
+./metascoop -rp=../repos.yaml -rd=../fdroid/repo -cm="$COMMIT_MSG_FILE"
 EXIT_CODE=$?
 cd ..
 echo "::endgroup::"

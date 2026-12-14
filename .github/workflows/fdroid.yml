@@ -115,7 +115,7 @@ jobs:
       - name: Run metascoop
         id: run-metascoop
         env:
-          GH_ACCESS_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           bash run_metascoop.sh "${_COMMIT_MSG_FILE}"
           if [ $? -eq 0 ]; then

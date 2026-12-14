@@ -74,7 +74,7 @@ echo "::endgroup::"
 echo "::group::Running metascoop ${DEBUG_FLAG:-(full, with fdroid update)}"
 set +e
 # shellcheck disable=SC2086
-./metascoop/metascoop -rp=repos.yaml -rd=fdroid/repo -pat="$(gh auth token)" -cm=/tmp/commit_msg.tmp $DEBUG_FLAG
+./metascoop/metascoop -rp=repos.yaml -rd=fdroid/repo -cm=/tmp/commit_msg.tmp $DEBUG_FLAG
 EXIT_CODE=$?
 set -e
 echo "::endgroup::"

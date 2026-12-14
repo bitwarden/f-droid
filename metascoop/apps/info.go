@@ -1,24 +1,24 @@
 package apps
 
 import (
-	"context"
 	"fmt"
 	"strings"
 	"unicode"
 
-	"github.com/google/go-github/v84/github"
 	"golang.org/x/text/runes"
 	"golang.org/x/text/transform"
 	"golang.org/x/text/unicode/norm"
+	"metascoop/ghcli"
 )
 
-func FindAPK(release *github.RepositoryRelease, filename string) *github.ReleaseAsset {
-	for _, asset := range release.Assets {
-		if asset.State == nil || *asset.State != "uploaded" {
+func FindAPK(release ghcli.Release, filename string) *ghcli.ReleaseAsset {
+	for i := range release.Assets {
+		asset := &release.Assets[i]
+		if asset.State != "uploaded" {
 			continue
 		}
 
-		if asset.Name != nil && asset.GetName() == filename {
+		if asset.Name == filename {
 			return asset
 		}
 	}
@@ -50,24 +50,4 @@ func GenerateReleaseFilename(appName string, tagName string) string {
 		}
 		return -1
 	}, cleaned)
-}
-
-func ListAllReleases(githubClient *github.Client, appRepoAuthor, appRepoName string) (allReleases []*github.RepositoryRelease, err error) {
-	var currentPage int = 1
-
-	for {
-		rels, _, ierr := githubClient.Repositories.ListReleases(context.Background(), appRepoAuthor, appRepoName, &github.ListOptions{
-			Page:    currentPage,
-			PerPage: 100,
-		})
-		if ierr != nil || len(rels) == 0 {
-			err = ierr
-			break
-		}
-
-		allReleases = append(allReleases, rels...)
-		currentPage++
-	}
-
-	return
 }
