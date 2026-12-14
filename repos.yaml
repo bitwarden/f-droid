@@ -2,10 +2,13 @@
 android:
   git: "https://github.com/bitwarden/android"
   summary: "Securely store, share, and autofill passwords and passkeys anywhere."
+  website: "https://bitwarden.com"
+  issue_tracker: "https://github.com/bitwarden/android/issues"
   applications:
     - filename: "com.x8bit.bitwarden-fdroid.apk"
       id: "bitwarden"
-      name: "Bitwarden Password Manager"
+      package_name: "com.x8bit.bitwarden"
+      name: "Bitwarden"
       categories:
         - Security
       description: |

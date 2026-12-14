@@ -356,6 +356,8 @@ func main() {
 					setNonEmpty(meta, "AuthorName", repo.Owner)
 					setNonEmpty(meta, "License", repo.License)
 					setNonEmpty(meta, "SourceCode", repo.GitURL)
+					setNonEmpty(meta, "WebSite", repo.WebSite)
+					setNonEmpty(meta, "IssueTracker", repo.IssueTracker)
 
 					summary := repo.Summary
 					// See https://f-droid.org/en/docs/Build_Metadata_Reference/#Summary for max length
@@ -699,7 +701,7 @@ func pruneStaleAPKs(repoDir string, keep map[string]apps.Application) ([]string,
 
 func repoHasApp(repo apps.Repo, packageName string) bool {
 	for _, app := range repo.Applications {
-		if app.Id == packageName {
+		if app.PackageName == packageName {
 			return true
 		}
 	}

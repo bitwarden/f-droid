@@ -16,12 +16,15 @@ type Application struct {
 	Filename     string   `yaml:"filename"`
 	Id           string   `yaml:"id"`
 	Name         string   `yaml:"name"`
+	PackageName  string   `yaml:"package_name"`
 
 	ReleaseDescription string
 }
 type Repo struct {
 	GitURL       string        `yaml:"git"`
 	Summary      string        `yaml:"summary"`
+	WebSite      string        `yaml:"website"`
+	IssueTracker string        `yaml:"issue_tracker"`
 	Applications []Application `yaml:"applications"`
 
 	Owner   string
