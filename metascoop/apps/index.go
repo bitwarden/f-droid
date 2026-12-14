@@ -7,7 +7,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hashicorp/go-version"
 	"github.com/r3labs/diff/v3"
 )
 
@@ -41,22 +40,9 @@ func (r *RepoIndex) FindLatestPackage(pkgName string) (p PackageInfo, ok bool) {
 		return p, false
 	}
 
+	// The release process guarantees that version codes are unique.
 	sort.Slice(pkgs, func(i, j int) bool {
-		if pkgs[i].VersionCode != pkgs[j].VersionCode {
-			return pkgs[i].VersionCode < pkgs[j].VersionCode
-		}
-
-		v1, err := version.NewVersion(pkgs[i].VersionName)
-		if err != nil {
-			return true
-		}
-
-		v2, err := version.NewVersion(pkgs[i].VersionName)
-		if err != nil {
-			return false
-		}
-
-		return v1.LessThan(v2)
+		return pkgs[i].VersionCode < pkgs[j].VersionCode
 	})
 
 	// Return the one with the latest version
