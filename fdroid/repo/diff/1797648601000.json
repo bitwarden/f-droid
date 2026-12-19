@@ -1,0 +1,19 @@
+{
+  "repo": {
+    "timestamp": 1797648617000
+  },
+  "packages": {
+    "com.x8bit.bitwarden": {
+      "metadata": {
+        "issueTracker": "https://github.com/bitwarden/android/issues",
+        "webSite": "https://bitwarden.com",
+        "name": {
+          "en-US": "Bitwarden"
+        },
+        "summary": {
+          "en-US": "Securely store, share, and autofill passwords and passkeys anywhere."
+        }
+      }
+    }
+  }
+}

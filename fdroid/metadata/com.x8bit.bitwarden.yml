@@ -37,9 +37,9 @@ Description: |
 
     MORE FROM BITWARDEN
     For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
-IssueTracker: ""
+IssueTracker: https://github.com/bitwarden/android/issues
 License: GPL-3.0
-Name: Bitwarden Password Manager
+Name: Bitwarden
 SourceCode: https://github.com/bitwarden/android
-Summary: Bitwarden mobile app for Android.
-WebSite: ""
+Summary: Securely store, share, and autofill passwords and passkeys anywhere.
+WebSite: https://bitwarden.com
